@@ -1,10 +1,10 @@
+
 package campacar.android
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
@@ -35,95 +35,148 @@ import campacar.android.ApiClient.comprovarLogin
 import kotlinx.coroutines.launch
 
 @Composable
-fun Login(){
+fun Login() {
+
     var contrasenya by remember { mutableStateOf("") }
     var usuari by remember { mutableStateOf("") }
     var contrasenyaVisible by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    var login = remember { mutableStateOf(false) }
-    var register = remember { mutableStateOf(false) }
-        if (login.value) {
-            MainScreen()
-        }else if(register.value){
-            Register()
-        } else {
-            Scaffold { innerPadding ->
-                Box(modifier = Modifier.fillMaxWidth().fillMaxHeight().padding(innerPadding)) {
-                    Column(modifier = Modifier.align(Alignment.Center)) {
-                        Text(
-                            "Login",
-                            style = MaterialTheme.typography.displayLarge,
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
 
-                        TextField(
-                            value = usuari,
-                            onValueChange = { usuari = it },
-                            label = { Text("Usuari") },
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Text
-                            ),
-                            trailingIcon = {
+    val scope = rememberCoroutineScope()
+
+    // Usuari que ha iniciat sessió
+    var usuariActiu by remember {
+        mutableStateOf<User?>(null)
+    }
+
+    var register by remember { mutableStateOf(false) }
+
+    var missatgeError by remember { mutableStateOf("") }
+
+    if (usuariActiu != null) {
+
+//        MainScreen(usuariActiu!!)
+
+    } else if (register) {
+
+        Register()
+
+    } else {
+
+        Scaffold { innerPadding ->
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+
+                Column(
+                    modifier = Modifier.align(Alignment.Center)
+                ) {
+
+                    Text(
+                        "Login",
+                        style = MaterialTheme.typography.displayLarge,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    TextField(
+                        value = usuari,
+                        onValueChange = { usuari = it },
+                        label = { Text("Usuari") },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Text
+                        ),
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Person,
+                                contentDescription = "Icona d'usuari"
+                            )
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    TextField(
+                        value = contrasenya,
+                        onValueChange = { contrasenya = it },
+                        label = { Text("Contrasenya") },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password
+                        ),
+                        visualTransformation = if (contrasenyaVisible) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
+                        trailingIcon = {
+
+                            val image = if (contrasenyaVisible)
+                                Icons.Filled.Visibility
+                            else
+                                Icons.Filled.VisibilityOff
+
+                            val descripcio =
+                                if (contrasenyaVisible) "Ocultar" else "Mostrar"
+
+                            IconButton(
+                                onClick = {
+                                    contrasenyaVisible = !contrasenyaVisible
+                                }
+                            ) {
                                 Icon(
-                                    imageVector = Icons.Filled.Person,
-                                    contentDescription = "Icona d'usuari"
+                                    imageVector = image,
+                                    contentDescription = descripcio
                                 )
                             }
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Missatge si el login falla
+                    if (missatgeError.isNotEmpty()) {
+                        Text(
+                            text = missatgeError,
+                            color = MaterialTheme.colorScheme.error
                         )
+                    }
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            register = true
+                        },
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    ) {
+                        Text("Registrar")
+                    }
 
-                        TextField(
-                            value = contrasenya,
-                            onValueChange = { contrasenya = it },
-                            label = { Text("Contrasenya") },
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Password
-                            ),
-                            visualTransformation = if (contrasenyaVisible) {
-                                VisualTransformation.None
-                            } else {
-                                PasswordVisualTransformation()
-                            },
-                            trailingIcon = {
-                                val image = if (contrasenyaVisible)
-                                    Icons.Filled.Visibility
-                                else
-                                    Icons.Filled.VisibilityOff
+                    Button(
+                        onClick = {
 
-                                val descripcio = if (contrasenyaVisible) "Ocultar" else "Mostrar"
+                            scope.launch {
 
-                                IconButton(onClick = { contrasenyaVisible = !contrasenyaVisible }) {
-                                    Icon(imageVector = image, contentDescription = descripcio)
+                                val resultat = comprovarLogin(
+                                    usuari,
+                                    contrasenya
+                                )
+
+                                if (resultat != null) {
+                                    usuariActiu = resultat
+                                    missatgeError = ""
+                                } else {
+                                    missatgeError = "Usuari o contrasenya incorrectes"
                                 }
                             }
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Button(
-                            onClick = {
-                                register.value = true
-                            },
-
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
-                        ) {
-                            Text("Registrar")
-                        }
-
-                        Button(
-                            onClick = {
-                                scope.launch {
-                                    val valid = comprovarLogin(usuari, contrasenya)
-                                    login.value = valid
-                                }
-                            },
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
-                        ) {
-                            Text("Iniciar sessió")
-                        }
+                        },
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    ) {
+                        Text("Iniciar sessió")
                     }
                 }
             }
         }
     }
+}

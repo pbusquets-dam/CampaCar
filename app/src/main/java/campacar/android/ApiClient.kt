@@ -1,6 +1,7 @@
 package campacar.android
 
 import io.ktor.client.*
+import io.ktor.client.call.body
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
@@ -11,6 +12,12 @@ import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+
+@Serializable
+data class LoginRequest(
+    val mail: String,
+    val passwd: String
+)
 @Serializable
 data class User(val mail: String, val passwd: String)
 
@@ -44,24 +51,27 @@ object ApiClient {
         }
     }
 
-    suspend fun comprovarLogin(mail: String, passwd: String): Boolean {
 
-        val usuari = User(mail, passwd)
-
+    suspend fun comprovarLogin(mail: String, passwd: String): User? {
         return try {
-            val response: HttpResponse =
-                client.post("https://campacar-api.onrender.com/api/user/login") {
-                    contentType(ContentType.Application.Json)
-                    setBody(usuari)
-                }
+            val response = client.post("https://campacar-api.onrender.com/api/user/login") {
+                contentType(ContentType.Application.Json)
+                setBody(LoginRequest(mail, passwd))
+            }
 
-            response.status.value == 200
+            if (response.status.value == 200) {
+                val resultat = response.body<LoginResponse>()
+                resultat.user
+            } else {
+                null
+            }
 
         } catch (e: Exception) {
             e.printStackTrace()
-            false
+            null
         }
     }
+
 
     suspend fun registrarUsuari(
         nom: String,
