@@ -10,27 +10,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
 @Composable
-fun MainScreen() {
-    var mostrarPerfil by remember { mutableStateOf(false) }
+fun MainScreen(modifier: Modifier = Modifier) {
+    var currentDest by rememberSaveable { mutableStateOf(AppDestination.HOME) }
 
-    if (mostrarPerfil) {
-        PerfilUsuari()
-    } else {
-        Scaffold { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            ) {
-                Text("PANTALLA PRINCIPAL")
-                Button(onClick = { mostrarPerfil = true }) {
-                    Text("PERFIL USUARI")
-                }
-            }
+    Scaffold(
+        modifier = modifier,
+        bottomBar = {
+            AppBottomBar(
+                current = currentDest,
+                onSelect = { currentDest = it }
+            )
+        }
+    ) { padding ->
+        val contentModifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+
+        when (currentDest) {
+            AppDestination.RUTES -> RutesPantalla(modifier = contentModifier)
+            AppDestination.HOME -> IniciPantalla(modifier = contentModifier)
+            AppDestination.PROFILE -> PerfilPantalla(modifier = contentModifier)
         }
     }
 }
