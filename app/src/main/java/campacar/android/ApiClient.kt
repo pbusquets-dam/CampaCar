@@ -18,8 +18,14 @@ data class LoginRequest(
     val mail: String,
     val passwd: String
 )
+
 @Serializable
-data class User(val mail: String, val passwd: String)
+data class User(
+    val id: Int? = null,
+    val nom: String? = null,
+    val mail: String,
+    val passwd: String? = null
+)
 
 @Serializable
 data class RegisterRequest(

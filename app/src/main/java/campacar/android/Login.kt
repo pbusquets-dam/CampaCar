@@ -1,4 +1,3 @@
-
 package campacar.android
 
 import androidx.compose.foundation.layout.Box
@@ -54,7 +53,7 @@ fun Login() {
 
     if (usuariActiu != null) {
 
-//        MainScreen(usuariActiu!!)
+        MainScreen(user = usuariActiu!!)
 
     } else if (register) {
 

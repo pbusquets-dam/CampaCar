@@ -15,7 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
 @Composable
-fun MainScreen(modifier: Modifier = Modifier) {
+fun MainScreen(user: User, modifier: Modifier = Modifier) {
     var currentDest by rememberSaveable { mutableStateOf(AppDestination.HOME) }
 
     Scaffold(
@@ -32,9 +32,9 @@ fun MainScreen(modifier: Modifier = Modifier) {
             .padding(padding)
 
         when (currentDest) {
-            AppDestination.RUTES -> RutesPantalla(modifier = contentModifier)
-            AppDestination.HOME -> IniciPantalla(modifier = contentModifier)
-            AppDestination.PROFILE -> PerfilPantalla(modifier = contentModifier)
+            AppDestination.RUTES -> RutesPantalla(user = user, modifier = contentModifier)
+            AppDestination.HOME -> IniciPantalla(user = user, modifier = contentModifier)
+            AppDestination.PROFILE -> PerfilPantalla(user = user, modifier = contentModifier)
         }
     }
 }

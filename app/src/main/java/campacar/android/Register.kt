@@ -36,7 +36,7 @@ fun Register() {
 
     val scope = rememberCoroutineScope()
     if (register.value) {
-        MainScreen()
+        MainScreen(user = User(nom = nom, mail = mail))
     }
     else{
             Scaffold { padding ->
