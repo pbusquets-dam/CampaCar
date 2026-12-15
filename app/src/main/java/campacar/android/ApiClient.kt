@@ -24,7 +24,15 @@ data class User(
     val id: Int? = null,
     val nom: String? = null,
     val mail: String,
-    val passwd: String? = null
+    val passwd: String? = null,
+    // Camps de PerfilUsuari (opcionals per si l'API no els envia)
+    val cognom1: String? = null,
+    val cognom2: String? = null,
+    val horari: String? = null,
+    val rol: String? = null,
+    val cotxe: Boolean? = null,
+    val ubicacio: String? = null,
+    val telf: String? = null
 )
 
 @Serializable
